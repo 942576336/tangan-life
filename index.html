@@ -1,0 +1,273 @@
+
+
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#e9f7ef">
+
+  <title>糖安生活</title>
+
+  <style>
+
+    * { box-sizing: border-box; }
+
+    body {
+
+      margin: 0;
+
+      padding: 24px 18px;
+
+      background: #f4f8f5;
+
+      color: #24372c;
+
+      font-family: -apple-system, sans-serif;
+
+    }
+
+    header {
+
+      background: #e2f4e8;
+
+      padding: 25px;
+
+      border-radius: 22px;
+
+      text-align: center;
+
+    }
+
+    h1 { color: #218653; margin: 8px 0; }
+
+    .card {
+
+      background: white;
+
+      padding: 20px;
+
+      border-radius: 18px;
+
+      margin-top: 18px;
+
+      box-shadow: 0 3px 14px #00000008;
+
+    }
+
+    label { display: block; margin: 14px 0 7px; }
+
+    input, select {
+
+      width: 100%;
+
+      padding: 13px;
+
+      border: 1px solid #ccd9d0;
+
+      border-radius: 10px;
+
+      font-size: 17px;
+
+      background: white;
+
+    }
+
+    button {
+
+      width: 100%;
+
+      padding: 15px;
+
+      margin-top: 18px;
+
+      border: 0;
+
+      border-radius: 12px;
+
+      background: #238653;
+
+      color: white;
+
+      font-size: 17px;
+
+    }
+
+    .hint { color: #718077; font-size: 13px; }
+
+    #records p {
+
+      padding: 12px;
+
+      background: #f1f7f2;
+
+      border-radius: 10px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div style="font-size:38px">💚</div>
+
+    <h1>糖安生活</h1>
+
+    <div>让血糖管理更简单，让生活更安心</div>
+
+  </header>
+
+  <section class="card">
+
+    <h2>🩸 记录血糖</h2>
+
+    <label>血糖值（mmol/L）</label>
+
+    <input id="glucose" type="number" step="0.1"
+
+      min="0" max="50" placeholder="例如：5.9">
+
+    <label>测量时间</label>
+
+    <select id="period">
+
+      <option>空腹</option>
+
+      <option>早餐后2小时</option>
+
+      <option>午餐后2小时</option>
+
+      <option>晚餐后2小时</option>
+
+      <option>睡前</option>
+
+      <option>其他时间</option>
+
+    </select>
+
+    <label>备注</label>
+
+    <input id="note" placeholder="例如：运动后">
+
+    <button onclick="saveRecord()">保存血糖记录</button>
+
+    <p class="hint">第一版记录暂存在当前浏览器中。</p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📋 我的血糖记录</h2>
+
+    <div id="records">还没有记录</div>
+
+  </section>
+
+  <script>
+
+    function getRecords() {
+
+      return JSON.parse(
+
+        localStorage.getItem("tanganRecords") || "[]"
+
+      );
+
+    }
+
+    function saveRecord() {
+
+      const value = Number(
+
+        document.getElementById("glucose").value
+
+      );
+
+      if (!Number.isFinite(value) || value <= 0 || value > 50) {
+
+        alert("请输入有效的血糖值");
+
+        return;
+
+      }
+
+      const records = getRecords();
+
+      records.unshift({
+
+        value,
+
+        period: document.getElementById("period").value,
+
+        note: document.getElementById("note").value,
+
+        date: new Date().toLocaleString("zh-CN")
+
+      });
+
+      localStorage.setItem(
+
+        "tanganRecords", JSON.stringify(records)
+
+      );
+
+      document.getElementById("glucose").value = "";
+
+      document.getElementById("note").value = "";
+
+      renderRecords();
+
+      alert("记录已保存！");
+
+    }
+
+    function renderRecords() {
+
+      const records = getRecords();
+
+      const area = document.getElementById("records");
+
+      area.replaceChildren();
+
+      if (!records.length) {
+
+        area.textContent = "还没有记录";
+
+        return;
+
+      }
+
+      records.forEach(item => {
+
+        const p = document.createElement("p");
+
+        p.textContent =
+
+          item.date + " · " + item.period + " · " +
+
+          item.value + " mmol/L" +
+
+          (item.note ? " · " + item.note : "");
+
+        area.appendChild(p);
+
+      });
+
+    }
+
+    renderRecords();
+
+  </script>
+
+</body>
+
+</html>
